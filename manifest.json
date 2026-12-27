@@ -102,7 +102,7 @@
       "is192x192": false
     },
     {
-      "src": "https://assets.vercel.com/image/upload/q_auto/front/favicon/vercel/apple-touch-icon-152x152.png",
+      "src": "",
       "type": "image/png",
       "sizes": "152x152",
       "isSquare": true,
