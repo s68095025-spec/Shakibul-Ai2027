@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030807">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<title>SHAKIBUL AI</title>
+<style>
+:root{--bg:#030807;--card:#0a1412;--tx:#e8fff8;--mut:#7fa89c;--g:#39ff7a;--c:#2cf0d0;--y:#ffd23f;--pk:#ff4d8d;--bl:#38b6ff;--or:#ff7a3d}
+:root[data-theme=light]{--bg:#eef7f3;--card:#fff;--tx:#08201a;--mut:#4d6f64;--g:#0f9d4a;--c:#07a58d;--y:#b88a00;--pk:#d6336c;--bl:#1479c4;--or:#d9531e}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;display:flex;justify-content:center}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#app{width:100%;max-width:480px;height:100dvh;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;height:48px}
+header b{letter-spacing:.2em;font-size:15px}
+#theme{position:absolute;right:0;width:42px;height:42px;border-radius:12px;background:var(--g);color:#021;font-size:18px;box-shadow:0 0 16px var(--g)}
+.neon{border:2px solid var(--g);border-radius:20px;box-shadow:0 0 14px rgba(57,255,122,.45),inset 0 0 12px rgba(57,255,122,.12)}
+#tx{margin:10px 0 0;padding:12px 14px;height:150px;overflow:hidden;position:relative;background:var(--card)}
+#tx h4{margin:0 0 8px;font-size:12px;letter-spacing:.14em;color:var(--g)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:104px;overflow-y:auto}
+.cols h5{margin:0 0 4px;font-size:11px;letter-spacing:.1em;color:var(--g)}.cols .r{text-align:right}
+.cols p{margin:0;font-size:13.5px;line-height:1.45;font-weight:600;word-break:break-word;white-space:pre-wrap}
+#stage{position:relative;display:flex;justify-content:space-between;align-items:center;margin:12px 0 4px;min-height:290px}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 4px currentColor)}
+#pills{display:flex;flex-direction:column;gap:16px;z-index:2}
+.pill{display:flex;align-items:center;gap:8px;min-width:126px;height:46px;padding:0 14px 0 5px;border-radius:99px;border:2px solid var(--pc);background:var(--bg);font-size:12px;font-weight:700;letter-spacing:.08em;box-shadow:0 0 12px var(--pc),inset 0 0 8px rgba(255,255,255,.06)}
+.pill i{width:34px;height:34px;border-radius:50%;border:2px solid var(--pc);display:grid;place-items:center;color:var(--pc)}
+#orbbox{position:relative;width:62%;aspect-ratio:1}
+#orb{width:100%;height:100%}
+#olabel{position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--c)}
+#ctl{display:flex;justify-content:center;gap:12px;margin:6px 0 16px}
+#stop{border:2px solid var(--pk);color:var(--pk);border-radius:99px;padding:10px 28px;font-weight:700;letter-spacing:.1em;font-size:13px;box-shadow:0 0 12px rgba(255,77,141,.5)}
+#spk{width:46px;height:46px;border-radius:14px;background:rgba(44,240,208,.15);color:var(--c);display:grid;place-items:center}
+.bot{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.bot h4{margin:0;font-size:12.5px;letter-spacing:.1em}
+#hl a{display:block;border-left:3px solid var(--c);padding:3px 0 3px 9px;margin:10px 0;font-size:12.5px;font-weight:600;color:var(--tx);text-decoration:none;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#tk{padding:12px;border:2px solid var(--tx);border-radius:20px;background:var(--card)}
+#tk .h{display:flex;justify-content:space-between;align-items:center}
+#bar{height:3px;background:rgba(127,168,156,.3);margin:10px 0;border-radius:2px}#bar i{display:block;height:100%;width:0;background:var(--c);border-radius:2px;transition:width .3s}
+.tki{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;font-weight:600;margin:8px 0;cursor:pointer}.tki.d{color:var(--mut);text-decoration:line-through}
+.tki b{flex:none;width:9px;height:9px;margin-top:4px;border-radius:50%;border:2px solid var(--c)}.tki.d b{background:var(--c)}
+#tnew{width:100%;font:inherit;font-size:12.5px;background:transparent;color:var(--tx);border:0;border-top:1px solid rgba(127,168,156,.3);padding:8px 0 0;outline:none}
+.note{color:var(--mut);font-size:12.5px}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column;max-width:480px;margin:0 auto;padding-top:env(safe-area-inset-top)}.sheet.open{display:flex}
+.sh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(127,168,156,.25)}.sh b{letter-spacing:.14em;font-size:14px}.sh button{margin-left:auto;font-size:22px;color:var(--mut)}
+.sb{flex:1;overflow-y:auto;padding:14px 16px}
+.m{max-width:88%;padding:10px 14px;border-radius:16px;margin:8px 0;line-height:1.55;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.m.u{margin-left:auto;background:var(--c);color:#02130f;border-bottom-right-radius:4px}.m.a{background:var(--card);border:1px solid rgba(57,255,122,.35);border-bottom-left-radius:4px}.m.e{border:1px solid var(--pk);color:var(--pk)}
+.tr{display:inline-block;font-size:11.5px;color:var(--c);border:1px solid rgba(44,240,208,.4);border-radius:99px;padding:2px 10px;margin:4px 0}.tr.bad{color:var(--pk);border-color:var(--pk)}
+.comp{display:flex;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(127,168,156,.25)}
+.comp textarea{flex:1;resize:none;font:inherit;font-size:15px;background:var(--card);color:var(--tx);border:1px solid rgba(57,255,122,.4);border-radius:16px;padding:10px 14px;outline:none;max-height:120px}
+.rb{width:44px;height:44px;border-radius:50%;background:var(--g);color:#021;display:grid;place-items:center;flex:none}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(127,168,156,.2);font-size:13.5px}.row span{flex:1}.row small{color:var(--mut)}
+.btn{border:1px solid rgba(57,255,122,.5);border-radius:10px;padding:8px 14px;font-size:13px;color:var(--g)}
+.card{border:1px solid rgba(57,255,122,.3);border-radius:14px;padding:12px 14px;margin-bottom:12px;background:var(--card)}.card h3{margin:0 0 8px;font-size:11.5px;letter-spacing:.12em;color:var(--g)}
+input.t{width:100%;font:inherit;background:var(--bg);color:var(--tx);border:1px solid rgba(127,168,156,.4);border-radius:10px;padding:9px 12px;margin:6px 0 10px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--mut)}.dot.ok{background:var(--g)}.dot.bad{background:var(--pk)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><b>SHAKIBUL AI</b><button id="theme" aria-label="Toggle light and dark">&#9788;</button></header>
+
+  <section id="tx" class="neon"><h4>TRANSCRIPT</h4>
+    <div class="cols"><div><h5>SHAKIBUL</h5><p id="tA" dir="auto">Hello! I am Shakibul AI, your personal intelligent assistant.</p></div><div class="r"><h5>YOU</h5><p id="tU" dir="auto">Tap Voice or Chat to begin.</p></div></div></section>
+
+  <section id="stage">
+    <svg id="wires" aria-hidden="true"></svg>
+    <div id="pills">
+      <button class="pill" data-c="#38b6ff" style="--pc:#38b6ff" data-go="memory"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/></svg></i>MEMORY</button>
+      <button class="pill" data-c="#ff7a3d" style="--pc:#ff7a3d" data-go="chat"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></i>CHAT</button>
+      <button class="pill" data-c="#f2f2f2" style="--pc:#f2f2f2" id="voice"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i>VOICE</button>
+      <button class="pill" data-c="#39ff7a" style="--pc:#39ff7a" data-go="settings"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></i>SETTINGS</button>
+    </div>
+    <div id="orbbox"><canvas id="orb" width="360" height="360" role="img" aria-label="AI visualizer"></canvas><div id="olabel">READY</div></div>
+  </section>
+
+  <div id="ctl"><button id="stop">&#9632; STOP</button><button id="spk" aria-label="Toggle spoken replies" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/></svg></button></div>
+
+  <div class="bot">
+    <section><h4>TODAY HEADLINES</h4><div id="hl"><p class="note">Loading...</p></div></section>
+    <section id="tk"><div class="h"><h4>TODAY TASKS</h4><small id="left" class="note"></small></div><div id="bar"><i></i></div><div id="tl"></div><input id="tnew" placeholder="+ Add a task" maxlength="200"></section>
+  </div>
+</div>
+
+<div class="sheet" id="sh-chat"><div class="sh"><b>CHAT</b><button data-close aria-label="Close">&times;</button></div><div class="sb" id="msgs"></div>
+  <div class="comp"><textarea id="inp" rows="1" placeholder="Ask Shakibul anything..."></textarea><button class="rb" id="send" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div></div>
+
+<div class="sheet" id="sh-memory"><div class="sh"><b>MEMORY CENTER</b><button data-close aria-label="Close">&times;</button></div><div class="sb">
+  <p class="note">Only things you approved. Credentials are never stored.</p><div style="display:flex;gap:8px;margin:10px 0"><button class="btn" id="mexp">Export JSON</button><button class="btn" id="mclr">Delete all</button></div><div id="mlist" class="card"></div></div></div>
+
+<div class="sheet" id="sh-settings"><div class="sh"><b>SETTINGS</b><button data-close aria-label="Close">&times;</button></div><div class="sb">
+  <div class="card"><h3>AI PROVIDER</h3><div id="prov"></div></div>
+  <div class="card"><h3>VOICE</h3><label class="row" style="border:0"><span>Continuous conversation</span><input type="checkbox" id="cont"></label><p class="note">Uses your browser's built-in speech services (Chrome recommended).</p></div>
+  <div class="card"><h3>OWNER TOKEN (OPTIONAL)</h3><p class="note">Only if OWNER_TOKEN is set on the server. Saved on this device.</p><input class="t" id="otok" type="password" placeholder="Owner token"><button class="btn" id="otsave">Save</button></div>
+  <div class="card"><h3>NOT BUILT YET</h3><p class="note">Multi-agent orchestration, coding workspace, document and media intelligence, automations, GitHub, OpenAI and Gemini providers, confirmation flow for external actions.</p></div>
+  <div class="card"><h3>AUDIT LOG</h3><div id="audit" class="note"></div></div></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch{return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+if(ls.get('theme')==='light')document.documentElement.dataset.theme='light';
+async function api(p,m='GET',b){const h={'content-type':'application/json'};const t=ls.get('otok');if(t)h['x-owner-token']=t;
+  const r=await fetch(p,{method:m,headers:h,body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d}
+
+/* orb */
+const cv=$('#orb'),cx=cv.getContext('2d'),pts=[];let ang=0,state='ready',amp=.04;
+for(let i=0;i<280;i++){const y=1-2*(i+.5)/280,r=Math.sqrt(1-y*y),a=i*2.399963;pts.push([Math.cos(a)*r,y,Math.sin(a)*r,i%5===0])}
+const LAB={ready:'READY',listening:'LISTENING',thinking:'THINKING',speaking:'SPEAKING',stopped:'STOPPED'},AMP={ready:.04,listening:.12,thinking:.08,speaking:.22,stopped:.02};
+function setState(s){state=s;$('#olabel').textContent='\u2022 '+LAB[s]+' \u2022'}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(t){const W=cv.width,R=W*.34,c=css('--c'),y=css('--y');cx.clearRect(0,0,W,W);amp+=(AMP[state]-amp)*.06;ang+=state==='thinking'?.03:.008;
+  const ca=Math.cos(ang),sa=Math.sin(ang),g=cx.createRadialGradient(W/2,W/2,0,W/2,W/2,R);g.addColorStop(0,state==='listening'?'rgba(57,255,122,.5)':'rgba(44,240,208,.45)');g.addColorStop(1,'rgba(44,240,208,0)');
+  cx.fillStyle=g;cx.beginPath();cx.arc(W/2,W/2,R,0,7);cx.fill();
+  for(const p of pts){const x=p[0]*ca+p[2]*sa,z=-p[0]*sa+p[2]*ca,w=1+amp*Math.sin(t/170+p[1]*7);cx.globalAlpha=.3+(z+1)*.32;cx.fillStyle=p[3]?y:c;const s=1.2+(z+1)*1.6;cx.fillRect(W/2+x*R*w,W/2+p[1]*R*w,s,s)}
+  cx.globalAlpha=1;cx.lineWidth=2;[[.5,c],[-.4,y]].forEach(([r,col])=>{cx.strokeStyle=col;cx.beginPath();cx.ellipse(W/2,W/2,R*1.2,R*.5,r+ang*.5,0,7);cx.stroke()});
+  if(!still)requestAnimationFrame(draw)}
+requestAnimationFrame(draw);setState('ready');
+
+/* wires from pills to orb */
+function wires(){const st=$('#stage').getBoundingClientRect(),o=$('#orbbox').getBoundingClientRect();let h='';
+  $$('#pills .pill').forEach((b,i)=>{const r=b.getBoundingClientRect(),x1=r.right-st.left,y1=r.top+r.height/2-st.top,x2=o.left-st.left+o.width*.1,y2=o.top-st.top+o.height*(.4+i*.07),m=(x1+x2)/2;
+    h+=`<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}" stroke="${b.dataset.c}" fill="none" stroke-width="3" stroke-linecap="round" style="color:${b.dataset.c}"/>`});
+  $('#wires').setAttribute('viewBox',`0 0 ${st.width} ${st.height}`);$('#wires').innerHTML=h}
+addEventListener('resize',wires);setTimeout(wires,50);
+
+/* sheets */
+const open=k=>{$('#sh-'+k).classList.add('open');if(k==='memory')loadMem();if(k==='settings')loadSet()};
+$$('[data-go]').forEach(b=>b.onclick=()=>open(b.dataset.go));$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('.sheet').classList.remove('open'));
+$('#theme').onclick=()=>{const l=document.documentElement.dataset.theme==='light';document.documentElement.dataset.theme=l?'':'light';ls.set('theme',l?'dark':'light')};
+
+/* chat */
+function add(c,t){const d=document.createElement('div');d.className=c;d.textContent=t;$('#msgs').appendChild(d);$('#msgs').scrollTop=1e9;return d}
+let busy=false,ttsOn=true;
+async function send(text){text=(text||$('#inp').value).trim();if(!text||busy)return;$('#inp').value='';$('#inp').style.height='auto';
+  busy=true;add('m u',text);$('#tU').textContent=text;$('#tA').textContent='Thinking...';const w=add('m a','Thinking...');setState('thinking');
+  try{const d=await api('/api/chat','POST',{message:text});w.remove();
+    (d.trace||[]).forEach(t=>add('tr'+(t.ok?'':' bad'),t.tool+(t.input.url?' '+t.input.url:t.input.path?' '+t.input.path:'')+(t.ok?'':' (failed)')));
+    add('m a',d.reply);$('#tA').textContent=d.reply;speak(d.reply);if(d.trace?.some(t=>t.tool==='add_task'))loadTasks()}
+  catch(e){w.remove();add('m e',e.message);$('#tA').textContent=e.message;setState('ready')}
+  busy=false}
+$('#send').onclick=()=>send();$('#inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+$('#inp').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'};
+
+/* voice (browser Web Speech API) */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,listening=false;
+function speak(t){if(!ttsOn||!('speechSynthesis' in window)){setState('ready');if($('#cont').checked)listen();return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0980-\u09FF]/.test(t)?'bn-BD':'en-US';u.onstart=()=>setState('speaking');
+  u.onend=()=>{setState('ready');if($('#cont').checked)listen()};u.onerror=()=>setState('ready');speechSynthesis.speak(u)}
+function listen(){if(!SR){$('#tA').textContent='Voice input is not supported in this browser. Use Chrome, or use Chat.';return}
+  speechSynthesis.cancel();rec=new SR();rec.lang='en-US';
+  rec.onstart=()=>{listening=true;setState('listening')};rec.onend=()=>{listening=false;if(!busy&&state==='listening')setState('ready')};
+  rec.onresult=e=>send(e.results[0][0].transcript);rec.onerror=e=>{$('#tA').textContent='Mic error: '+e.error};rec.start()}
+$('#voice').onclick=()=>listening?rec.stop():listen();
+$('#spk').onclick=e=>{ttsOn=!ttsOn;e.currentTarget.setAttribute('aria-pressed',ttsOn);e.currentTarget.style.opacity=ttsOn?1:.4;if(!ttsOn)speechSynthesis.cancel()};
+$('#stop').onclick=async()=>{speechSynthesis.cancel();try{rec&&rec.abort()}catch{}try{await api('/api/stop','POST')}catch{}setState('stopped')};
+
+/* headlines + tasks (real data: RSS feed and your own task list) */
+async function loadHl(){try{const d=await api('/api/headlines');$('#hl').innerHTML=d.items.length?d.items.slice(0,4).map(i=>`<a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a>`).join(''):`<p class="note">${esc(d.error||'No headlines')}</p>`}catch(e){$('#hl').innerHTML=`<p class="note">${esc(e.message)}</p>`}}
+let tasks=[];
+function renderTasks(){const left=tasks.filter(t=>!t.done).length;$('#left').textContent=left+' left';$('#bar i').style.width=tasks.length?Math.round(100*(tasks.length-left)/tasks.length)+'%':'0';
+  $('#tl').innerHTML=tasks.slice(0,6).map(t=>`<div class="tki ${t.done?'d':''}" data-id="${t.id}" role="button" tabindex="0"><b></b><span>${esc(t.text)}</span></div>`).join('')||'<p class="note">No tasks yet.</p>'}
+async function loadTasks(){try{tasks=await api('/api/tasks');renderTasks()}catch{}}
+$('#tl').onclick=async e=>{const r=e.target.closest('.tki');if(r){tasks=await api('/api/tasks','POST',{toggle:r.dataset.id});renderTasks()}};
+$('#tnew').onkeydown=async e=>{if(e.key==='Enter'&&e.target.value.trim()){tasks=await api('/api/tasks','POST',{text:e.target.value});e.target.value='';renderTasks()}};
+
+/* memory + settings */
+async function loadMem(){try{const m=await api('/api/memory');$('#mlist').innerHTML=m.length?m.map(x=>`<div class="row"><small>${esc(x.category)}</small><span>${esc(x.text)}</span><button class="btn" data-id="${x.id}">Delete</button></div>`).join(''):'<p class="note">Nothing saved yet.</p>'}catch(e){$('#mlist').textContent=e.message}}
+$('#mlist').onclick=async e=>{const id=e.target.dataset.id;if(id){await api('/api/memory?id='+id,'DELETE');loadMem()}};
+$('#mclr').onclick=async()=>{if(confirm('Delete ALL memories?')){await api('/api/memory','DELETE');loadMem()}};
+$('#mexp').onclick=async()=>{const b=new Blob([JSON.stringify(await api('/api/memory'),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='shakibul-memory.json';a.click()};
+async function loadSet(){try{const s=await api('/api/status');$('#prov').innerHTML=`<p><span class="dot ${s.configured?'ok':'bad'}"></span>${s.configured?'Anthropic connected':'Not configured. Add ANTHROPIC_API_KEY to .env and restart the server.'}</p><p class="note">Model: ${esc(s.model)}<br>Backup model: ${esc(s.backup||'none')}<br>${s.files} workspace files, ${s.memory} memories</p>`;
+  const a=await api('/api/audit');$('#audit').innerHTML=a.map(x=>`<div class="row"><span>${esc(x.event)} <small>${esc(x.detail).slice(0,70)}</small></span><small>${new Date(x.t).toLocaleTimeString()}</small></div>`).join('')||'Empty'}catch(e){$('#prov').textContent=e.message}}
+$('#otsave').onclick=()=>{ls.set('otok',$('#otok').value.trim());loadSet();loadHl();loadTasks()};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+loadHl();loadTasks();
+</script>
+</body>
+</html>
