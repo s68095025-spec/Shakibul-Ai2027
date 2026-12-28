@@ -3,7 +3,7 @@ Created by Shakibul Hasan Shuvo. English interface, no login screen.
 
 ## Run
 ```
-cp .env.example .env     # add GOOGLE_GEMINI_API_KEY
+cp .env.example .env     # add GOOGLE_GEMINI_APIKEY
 npm start                # http://127.0.0.1:3000
 npm test                 # sandbox, SSRF, memory-secret and versioning tests
 ```
