@@ -1,26 +1,26 @@
-# SHAKIBUL AI — Personal AI Agent (v0.1, Phases 1–4 core)
-Created by Shakibul Hasan Shuvo. English interface, no login screen.
+# SHAKIBUL AI — Personal AI Agent
 
-## Run
-```
-cp .env.example .env     # add GOOGLE_GEMINI_APIKEY
-npm start                # http://127.0.0.1:3000
-npm test                 # sandbox, SSRF, memory-secret and versioning tests
-```
-Requires Node 20+. No npm dependencies.
+Personal AI agent with a free-tier-only provider router.
 
-## What works now
-- Dashboard, AI Chat, Voice Mode (browser speech services), Memory Center, Settings
-- Agent loop with tools: fetch_url, list_files, read_file, write_file (auto-backup), remember
-- Safety: 8-step hard limit, emergency STOP, workspace sandbox, private-IP blocking,
-  web content treated as untrusted, credentials refused by memory, audit log, API key server-side only
-- PWA: manifest, icons, offline shell (API is never cached)
+## Run locally
+1. Copy `.env.example` to `.env`.
+2. Add server-side provider keys and enable only free tiers whose current terms you verified.
+3. Run `npm start` (Node.js 20+; no third-party npm dependencies).
 
-## Not built yet (shown as "soon" in the UI)
-Multi-agent orchestration, code editor, document/media intelligence, automation scheduler,
-GitHub integration, OpenAI/Gemini providers, confirmation flow for external actions,
-biometric lock. No APK has been built.
+## Tests
+Run `npm test`.
 
-## Install on Android
-Host over HTTPS (or use `HOST=0.0.0.0` on a trusted LAN behind OWNER_TOKEN), open in Chrome,
-menu → "Install app". For a real APK later: PWABuilder or Bubblewrap against your HTTPS URL.
+## Free-only provider policy
+- Eligible providers: Groq (requires `GROQ_FREE_TIER_CONFIRMED=true`), OpenRouter free models (`openrouter/free` or model IDs ending in `:free`), and Gemini (requires `GEMINI_FREE_TIER_CONFIRMED=true` plus `GEMINI_FREE_MODEL`).
+- Default order: Groq, OpenRouter, Gemini. Set `AI_PROVIDER_ORDER` to change it.
+- On provider failure or quota exhaustion, the router tries the next eligible provider.
+- If all eligible free providers fail or exhaust quota, the request stops. No paid fallback exists.
+- Free quotas, model availability and terms can change. Verify current terms before enabling a provider.
+
+Keep API keys on the server only. Never commit `.env`.
+
+## Vercel
+The API entry point is `api/[...path].js`. Configure server environment variables in Vercel and redeploy. Public Vercel deployments require `OWNER_TOKEN`.
+
+## Current scope
+The core includes dashboard, chat, browser speech voice mode, memory, workspace tools, tasks and audit log. Long-running background agents, native Android device control and advanced media generation are not included in this deployment.

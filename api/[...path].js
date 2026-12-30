@@ -29,11 +29,3 @@ module.exports = async function handler(req, res) {
     });
   }
 };
-module.exports = {
-  handle,
-  parseRss,
-  safePath,
-  isPrivateHost,
-  SECRET_RE,
-  runTool
-};
