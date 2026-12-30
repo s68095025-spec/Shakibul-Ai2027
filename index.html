@@ -96,7 +96,7 @@ input.t{width:100%;font:inherit;background:var(--bg);color:var(--tx);border:1px 
   <div class="card"><h3>AI PROVIDER</h3><div id="prov"></div></div>
   <div class="card"><h3>VOICE</h3><label class="row" style="border:0"><span>Continuous conversation</span><input type="checkbox" id="cont"></label><p class="note">Uses your browser's built-in speech services (Chrome recommended).</p></div>
   <div class="card"><h3>OWNER TOKEN (OPTIONAL)</h3><p class="note">Only if OWNER_TOKEN is set on the server. Saved on this device.</p><input class="t" id="otok" type="password" placeholder="Owner token"><button class="btn" id="otsave">Save</button></div>
-  <div class="card"><h3>NOT BUILT YET</h3><p class="note">Multi-agent orchestration, coding workspace, document and media intelligence, automations, GitHub, OpenAI and Gemini providers, confirmation flow for external actions.</p></div>
+  <div class="card"><h3>NOT BUILT YET</h3><p class="note">Provider routing uses eligible free tiers only, with automatic failover. Additional agent, coding, media and automation features are still under development.</p></div>
   <div class="card"><h3>AUDIT LOG</h3><div id="audit" class="note"></div></div></div></div>
 
 <script>
@@ -174,7 +174,7 @@ async function loadMem(){try{const m=await api('/api/memory');$('#mlist').innerH
 $('#mlist').onclick=async e=>{const id=e.target.dataset.id;if(id){await api('/api/memory?id='+id,'DELETE');loadMem()}};
 $('#mclr').onclick=async()=>{if(confirm('Delete ALL memories?')){await api('/api/memory','DELETE');loadMem()}};
 $('#mexp').onclick=async()=>{const b=new Blob([JSON.stringify(await api('/api/memory'),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='shakibul-memory.json';a.click()};
-async function loadSet(){try{const s=await api('/api/status');$('#prov').innerHTML=`<p><span class="dot ${s.configured?'ok':'bad'}"></span>${s.configured?'Anthropic connected':'Not configured. Add ANTHROPIC_API_KEY to .env and restart the server.'}</p><p class="note">Model: ${esc(s.model)}<br>Backup model: ${esc(s.backup||'none')}<br>${s.files} workspace files, ${s.memory} memories</p>`;
+async function loadSet(){try{const s=await api('/api/status');$('#prov').innerHTML=`<p><span class="dot ${s.configured?'ok':'bad'}"></span>${s.configured?'Free AI router ready':'No eligible free provider configured'}</p><p class="note">Active providers: ${(s.providers||[]).filter(p=>p.ready).map(p=>esc(p.id)+' ('+esc(p.model)+')').join(', ')||'none'}<br>Automatic failover: enabled<br>${s.files} workspace files, ${s.memory} memories</p>`;
   const a=await api('/api/audit');$('#audit').innerHTML=a.map(x=>`<div class="row"><span>${esc(x.event)} <small>${esc(x.detail).slice(0,70)}</small></span><small>${new Date(x.t).toLocaleTimeString()}</small></div>`).join('')||'Empty'}catch(e){$('#prov').textContent=e.message}}
 $('#otsave').onclick=()=>{ls.set('otok',$('#otok').value.trim());loadSet();loadHl();loadTasks()};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
