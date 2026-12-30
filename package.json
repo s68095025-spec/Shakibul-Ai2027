@@ -1,0 +1,13 @@
+{
+  "name": "shakibul-ai",
+  "version": "0.2.0",
+  "private": true,
+  "description": "SHAKIBUL AI personal agent with free-tier-only AI provider routing",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node local.js",
+    "test": "node --test"
+  }
+}
