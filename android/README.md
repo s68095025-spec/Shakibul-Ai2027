@@ -21,3 +21,7 @@ This is the first native Android project foundation for the SHAKIBUL AI web agen
 Open the `android/` directory in Android Studio with JDK 17 and an installed Android SDK 35. The project uses Gradle Kotlin DSL. A Gradle wrapper and release signing configuration have not yet been added.
 
 No API keys, owner tokens, or Supabase service credentials belong in this Android project.
+
+
+## CI build
+A GitHub Actions workflow builds a debug APK for pushes to this branch and stores it as the `shakibul-ai-android-debug` workflow artifact. This is a test build, not a signed release APK.
