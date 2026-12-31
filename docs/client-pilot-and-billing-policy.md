@@ -106,3 +106,8 @@ The database trigger starts the one-month trial when a pending profile is activa
 ## Current safety boundary
 
 The client sign-in and admin panel are implemented on the isolated development branch only. They are not available on the live Production URL until a tested Preview deployment is reviewed and explicitly promoted. Two-account isolation testing is still required before external client invitations.
+
+
+## Access-request permissions
+
+The client access-request table grants authenticated users insert permission only for `user_id` and `message`. The database policy forces the new request to remain `pending` and prevents clients from setting review or approval fields. Only administrators can review requests.
