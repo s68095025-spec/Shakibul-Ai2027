@@ -64,3 +64,24 @@ Before opening the pilot to clients:
 - Run authenticated integration tests with two separate test accounts to prove that one client cannot access another client's state.
 - Configure Supabase Auth email confirmation and exact redirect URLs before inviting external clients.
 - Do not deploy this branch to Production until these tests pass.
+
+
+## First owner-admin bootstrap
+
+After the owner creates and confirms their own account through the client sign-up screen, the project owner must promote that exact verified account once from the Supabase SQL Editor. Do not allow a user to set `is_admin` from the browser. Replace the email placeholder with the owner's verified sign-in email:
+
+```sql
+update public.profiles p
+set is_admin = true,
+    access_status = 'active',
+    approved_at = coalesce(p.approved_at, now())
+from auth.users u
+where p.id = u.id
+  and lower(u.email) = lower('OWNER_EMAIL');
+```
+
+The database trigger starts the one-month trial when a pending profile is activated. Admin accounts are exempt from trial expiry. After this one-time bootstrap, the owner can approve/block clients and extend expired trials from the in-app Client Admin panel.
+
+## Current safety boundary
+
+The client sign-in and admin panel are implemented on the isolated development branch only. They are not available on the live Production URL until a tested Preview deployment is reviewed and explicitly promoted. Two-account isolation testing is still required before external client invitations.
