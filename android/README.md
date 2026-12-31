@@ -25,3 +25,5 @@ No API keys, owner tokens, or Supabase service credentials belong in this Androi
 
 ## CI build
 A GitHub Actions workflow builds a debug APK for pushes to this branch and stores it as the `shakibul-ai-android-debug` workflow artifact. This is a test build, not a signed release APK.
+
+CI build setup now installs the current Android platform-tools package explicitly.
