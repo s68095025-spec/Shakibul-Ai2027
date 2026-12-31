@@ -63,6 +63,12 @@ header b{letter-spacing:.2em;font-size:15px}
 input.t{width:100%;font:inherit;background:var(--bg);color:var(--tx);border:1px solid rgba(127,168,156,.4);border-radius:10px;padding:9px 12px;margin:6px 0 10px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--mut)}.dot.ok{background:var(--g)}.dot.bad{background:var(--pk)}
 </style>
+<style>
+.auth-gate{position:fixed;inset:0;z-index:9999;background:rgba(2,8,7,.94);backdrop-filter:blur(18px);display:none;align-items:center;justify-content:center;padding:22px}
+.auth-gate.show{display:flex}.auth-card{width:min(100%,440px);border:1px solid rgba(75,220,180,.25);border-radius:24px;background:#071310;color:#e9fff6;padding:26px;box-shadow:0 25px 100px #0009}
+.auth-card h2{margin:0 0 8px;font-size:25px}.auth-card p{color:#a6c2b7;line-height:1.5}.auth-card input{box-sizing:border-box;width:100%;margin:7px 0;padding:13px 14px;border:1px solid #24473d;border-radius:12px;background:#0b1d18;color:#effff8;font:inherit}
+.auth-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.auth-actions button{flex:1;min-width:120px;padding:12px;border:0;border-radius:12px;background:#42e6b3;color:#032018;font-weight:700}.auth-actions button.alt{background:#17372e;color:#d8fff0}.auth-note{min-height:22px;font-size:13px;color:#bcebd8}.auth-small{font-size:12px!important}
+</style>
 </head>
 <body>
 <div id="app">
@@ -103,14 +109,45 @@ input.t{width:100%;font:inherit;background:var(--bg);color:var(--tx);border:1px 
   <div class="card"><h3>NOT BUILT YET</h3><p class="note">Gemini and Groq free-provider failover, multi-agent orchestration, coding workspace, document and media intelligence, automations, GitHub integrations, and confirmation flow for external actions.</p></div>
   <div class="card"><h3>AUDIT LOG</h3><div id="audit" class="note"></div></div></div></div>
 
+<div id="clientGate" class="auth-gate" aria-modal="true" role="dialog">
+  <div class="auth-card">
+    <div class="eyebrow">SHAKIBUL AI · CLIENT ACCESS</div>
+    <h2 id="authTitle">Welcome back</h2>
+    <p id="authIntro">Sign in to your private SHAKIBUL AI workspace. Each client gets separate memory and data.</p>
+    <input id="authName" autocomplete="name" placeholder="Your name" style="display:none">
+    <input id="authEmail" type="email" autocomplete="email" placeholder="Email address">
+    <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password (at least 8 characters)">
+    <div class="auth-actions"><button id="authSubmit">Sign in</button><button id="authSwitch" class="alt" type="button">Create account</button></div>
+    <div id="authNote" class="auth-note" aria-live="polite"></div>
+    <div class="auth-actions" id="requestActions" style="display:none"><button id="requestAccess">Request client access</button><button id="authSignOut" class="alt" type="button">Sign out</button></div>
+    <p class="auth-small">New accounts remain pending until the administrator approves access. The free pilot begins when access is activated. No payment is collected during this phase.</p>
+  </div>
+</div>
 <script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch{return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 if(ls.get('theme')==='light')document.documentElement.dataset.theme='light';
-async function api(p,m='GET',b){const h={'content-type':'application/json'};const t=ls.get('otok');if(t)h['x-owner-token']=t;
-  const r=await fetch(p,{method:m,headers:h,body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d}
+const sessionGet=k=>{try{return sessionStorage.getItem('sai_'+k)||''}catch{return ''}},sessionSet=(k,v)=>{try{v?sessionStorage.setItem('sai_'+k,v):sessionStorage.removeItem('sai_'+k)}catch{}};
+async function api(p,m='GET',b,retry=true){const h={'content-type':'application/json'};const t=ls.get('otok');if(t)h['x-owner-token']=t;const token=sessionGet('access');if(token)h.authorization='Bearer '+token;
+  const r=await fetch(p,{method:m,headers:h,body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));
+  if(r.status===401&&retry&&sessionGet('refresh')&&!p.includes('/auth/')){try{const fresh=await fetch('/api/client/auth/refresh',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({refresh_token:sessionGet('refresh')})});const fd=await fresh.json();if(fresh.ok&&fd.access_token){sessionSet('access',fd.access_token);sessionSet('refresh',fd.refresh_token||sessionGet('refresh'));return api(p,m,b,false)}}catch{}}
+  if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d}
 
+/* client authentication gate */
+let authMode='login',clientIsOwner=false;
+function gate(show,msg=''){const el=$('#clientGate');el.classList.toggle('show',!!show);if(msg)$('#authNote').textContent=msg;}
+function authModeSet(mode){authMode=mode;$('#authTitle').textContent=mode==='signup'?'Create your client account':'Welcome back';$('#authSubmit').textContent=mode==='signup'?'Create account':'Sign in';$('#authSwitch').textContent=mode==='signup'?'I already have an account':'Create account';$('#authName').style.display=mode==='signup'?'block':'none';$('#authPassword').autocomplete=mode==='signup'?'new-password':'current-password';}
+$('#authSwitch').onclick=()=>{authModeSet(authMode==='login'?'signup':'login');$('#authNote').textContent=''};
+$('#authSubmit').onclick=async()=>{const email=$('#authEmail').value.trim(),password=$('#authPassword').value,name=$('#authName').value.trim();if(!email||!password){$('#authNote').textContent='Enter your email and password.';return}if(authMode==='signup'&&password.length<8){$('#authNote').textContent='Password must be at least 8 characters.';return}$('#authSubmit').disabled=true;$('#authNote').textContent='Please wait…';try{
+  const d=await api(authMode==='signup'?'/api/client/auth/signup':'/api/client/auth/login','POST',{email,password,display_name:name});
+  if(d.access_token){sessionSet('access',d.access_token);sessionSet('refresh',d.refresh_token||'');await checkClientSession()}else{$('#authNote').textContent='Account created. Check your email to confirm it, then sign in.';authModeSet('login')}
+}catch(e){$('#authNote').textContent=e.message}finally{$('#authSubmit').disabled=false}};
+async function checkClientSession(){try{const d=await api('/api/client/session');const p=d.profile||{};if(p.access_status==='active'&&!d.trial_expired){gate(false);$('#authNote').textContent='';return true}gate(true,p.access_status==='blocked'?'This account is blocked. Contact the administrator.':d.trial_expired?'Your free trial has ended. Contact the administrator.':'Your account is awaiting administrator approval.');$('#requestActions').style.display=p.access_status==='blocked'?'none':'flex';return false}catch(e){sessionSet('access','');sessionSet('refresh','');gate(true,e.message);$('#requestActions').style.display='none';return false}}
+$('#requestAccess').onclick=async()=>{try{await api('/api/client/access-request','POST',{});$('#authNote').textContent='Access request submitted. Please wait for administrator approval.'}catch(e){$('#authNote').textContent=e.message}};
+$('#authSignOut').onclick=()=>{sessionSet('access','');sessionSet('refresh','');$('#requestActions').style.display='none';authModeSet('login');gate(true,'You have signed out.')}};
+async function initClientAuth(){if(ls.get('otok')){try{await api('/api/status');clientIsOwner=true;gate(false);return}catch{}}if(sessionGet('access')){await checkClientSession();return}gate(true)}
+authModeSet('login');initClientAuth();
 /* orb */
 const cv=$('#orb'),cx=cv.getContext('2d'),pts=[];let ang=0,state='ready',amp=.04;
 for(let i=0;i<280;i++){const y=1-2*(i+.5)/280,r=Math.sqrt(1-y*y),a=i*2.399963;pts.push([Math.cos(a)*r,y,Math.sin(a)*r,i%5===0])}
