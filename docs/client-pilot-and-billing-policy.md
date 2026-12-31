@@ -38,3 +38,29 @@ Before opening the pilot to clients:
 4. Test AI quota handling, provider failover, STOP, audit, and error recovery.
 5. Verify backups, privacy, abuse controls, and mobile/browser compatibility.
 6. Do not deploy to production until the tested release is approved.
+
+
+## Implemented client data foundation
+
+- Supabase Auth user IDs are the ownership key for client data.
+- `public.client_agent_state` stores each client's chat history, memory, tasks, workspace, versions, stop state, and audit log in a single row per user.
+- Row Level Security is enabled. Authenticated users can only read, insert, update, or delete their own row.
+- `profiles` now has administrator-controlled approval and free-trial timestamps. A trial starts when an administrator activates the account; the application checks the server-side `trial_ends_at` value.
+- New accounts default to `pending`. Client access is not granted until an administrator approves the account.
+- Billing remains disabled. No payment data or payment gateway is collected in this phase.
+
+## API security foundation
+
+- Client API requests must carry a Supabase Auth access token. The server verifies it against the Supabase Auth `/auth/v1/user` endpoint before using the user ID.
+- Client data reads/writes use the same user's JWT with the Supabase Data API, so RLS remains in force. No service-role key is used in the client path.
+- The existing owner token remains a separate owner-only path. It is not a shared client password.
+- Client signup and password login are proxied through server-side routes. The browser/mobile app must never receive a Supabase service-role/secret key or an AI provider key.
+
+## Remaining before client launch
+
+- Add the sign-up/sign-in UI and session refresh/sign-out handling to the website and Android app.
+- Create the first owner-admin profile using a verified account; do not allow users to set `is_admin` themselves.
+- Build the owner approval/trial management screen and activate the first approved client.
+- Run authenticated integration tests with two separate test accounts to prove that one client cannot access another client's state.
+- Configure Supabase Auth email confirmation and exact redirect URLs before inviting external clients.
+- Do not deploy this branch to Production until these tests pass.
