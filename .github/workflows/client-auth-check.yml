@@ -1,0 +1,21 @@
+name: Client Auth Foundation Checks
+on:
+  push:
+    branches:
+      - agentic-owner-identity-foundation
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check server syntax
+        run: node --check lib/core.js
+      - name: Check server module loads
+        run: node -e "const c=require('./lib/core'); if(typeof c.handle!=='function') process.exit(1); console.log('core module loads')"
