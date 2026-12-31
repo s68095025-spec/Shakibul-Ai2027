@@ -23,7 +23,7 @@ test('client data is isolated by verified Supabase user ID', async () => {
   const originalFetch = global.fetch;
   global.fetch = async (url0, options = {}) => {
     const url = new URL(url0);
-    const token = String(options.headers?.authorization || '').replace(/^Bearer\\s+/, '');
+    const token = String(options.headers?.authorization || '').replace(/^Bearer\s+/, '');
     const userId = ids[token];
     if (url.pathname === '/auth/v1/user') return userId ? response({ id: userId, email: userId + '@example.test' }) : response({ message: 'invalid token' }, 401);
     if (url.pathname === '/rest/v1/profiles') return userId ? response([profiles[userId]]) : response([], 200);
