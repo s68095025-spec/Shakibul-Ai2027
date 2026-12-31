@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SHAKIBUL AI</string>
+    <string name="accessibility_service_description">Allows SHAKIBUL AI to understand the screen and, after you approve an action, help interact with apps. You control whether this service is enabled in Android Settings.</string>
+</resources>
