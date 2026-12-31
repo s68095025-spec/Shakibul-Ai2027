@@ -11,6 +11,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 class MainActivity : Activity() {
+    private var statusLabel: TextView? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -24,7 +26,7 @@ class MainActivity : Activity() {
             textSize = 26f
             gravity = Gravity.CENTER
         }
-        val status = TextView(this).apply {
+        statusLabel = TextView(this).apply {
             text = serviceStatus()
             textSize = 16f
             gravity = Gravity.CENTER
@@ -50,7 +52,7 @@ class MainActivity : Activity() {
         }
 
         root.addView(title, match())
-        root.addView(status, match())
+        root.addView(statusLabel, match())
         root.addView(explain, match())
         root.addView(settings, match())
         root.addView(web, match())
@@ -59,7 +61,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        // The first screen is intentionally simple; refresh status when reopened.
+        statusLabel?.text = serviceStatus()
     }
 
     private fun serviceStatus(): String =
