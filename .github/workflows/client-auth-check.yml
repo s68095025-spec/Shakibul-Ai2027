@@ -15,7 +15,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check server syntax
-        run: node --check lib/core.js
+      - name: Check server and API syntax
+        run: |
+          node --check lib/core.js
+          node --check "api/[...path].js"
+      - name: Check browser JavaScript syntax
+        run: |
+          python -c "import re,pathlib; s=pathlib.Path('index.html').read_text(); pathlib.Path('/tmp/shakibul-inline.js').write_text('\\n'.join(re.findall(r'<script>(.*?)</script>',s,re.S)))"
+          node --check /tmp/shakibul-inline.js
       - name: Check server module loads
         run: node -e "const c=require('./lib/core'); if(typeof c.handle!=='function') process.exit(1); console.log('core module loads')"
