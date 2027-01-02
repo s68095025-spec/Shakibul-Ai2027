@@ -26,3 +26,15 @@ The Android companion connects to the existing SHAKIBUL AI server. It is not nam
 
 ## Build
 The GitHub Actions workflow builds a debug APK using JDK 17 and Android SDK 35. This is a debug build, not a Play Store-signed release.
+
+
+## Explicit phone commands (new foundation)
+
+- Say "Facebook খোলো", "Messenger খোলো", "WhatsApp খোলো", "YouTube খোলো", or "Chrome খোলো" to launch an installed app.
+- Open the intended conversation yourself and tap its ordinary message input field.
+- Say "টাইপ করো: [message]" to preview the exact text in a confirmation dialog.
+- Only after pressing "টাইপ করো" will SHAKIBUL AI place the text in the currently focused editable field.
+- It never presses Send, submits a form, or sends a message. Review and send manually yourself.
+- Password fields and non-editable fields are rejected. The Accessibility service must be enabled by the device owner.
+
+This is an initial safe action layer, not full autonomous navigation. Recipient selection, automatic conversation discovery, screen-coordinate tapping, and message sending are intentionally not included.
