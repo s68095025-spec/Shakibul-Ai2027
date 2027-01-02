@@ -151,6 +151,13 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     private fun sendMessage() {
         val message = prompt.text.toString().trim()
         if (message.isBlank()) { statusLabel.text = "আগে আপনার নির্দেশ লিখুন বা বলুন।"; return }
+        if (AssistantCommandRouter.handle(this, message) { status ->
+                statusLabel.text = status
+                conversation.text = status
+            }) {
+            prompt.setText("")
+            return
+        }
         prompt.setText("")
         conversation.text = "আপনি: $message\n\nSHAKIBUL AI ভাবছে…"
         statusLabel.text = "AI-এর সঙ্গে সংযোগ করা হচ্ছে…"
