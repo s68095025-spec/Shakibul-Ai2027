@@ -1,29 +1,28 @@
-# SHAKIBUL AI — Android companion foundation
+# SHAKIBUL AI — Android companion
 
-This is the first native Android project foundation for the SHAKIBUL AI web agent.
+The Android companion connects to the existing SHAKIBUL AI server. It is not named JARVIS; JARVIS was only a capability reference.
 
-## Current scope
-- Native Android launcher app.
-- Opens the existing SHAKIBUL AI website.
-- Provides a clear route to Android Accessibility Settings.
-- Declares an AccessibilityService that the owner must enable manually.
-- The service currently performs **no screen reading, tapping, typing, messaging, or remote commands**.
+## Included
+- Bengali voice input and Bengali text-to-speech.
+- Authenticated chat through the existing `/api/chat` endpoint.
+- Reads server status from `/api/status`.
+- Owner token is encrypted locally with an AES-GCM key held by Android Keystore.
+- Optional, on-demand screen text reading. Screen text is not collected continuously and is sent to the AI only after the owner explicitly presses the send-screen button.
+- No automated taps, typing, external messaging, purchases, deletions, or account changes.
 
-## Safety and next implementation steps
-1. Add authenticated device pairing. Never embed the owner token or any provider API key in the APK.
-2. Add an encrypted local credential store backed by Android Keystore.
-3. Add a visible action-review screen. Require explicit confirmation before taps that submit forms, send messages, delete content, make purchases, or change account/security settings.
-4. Add narrowly scoped screen inspection and gesture execution, with a persistent indicator while assistance is active.
-5. Connect the Android companion to the same server-side task and memory APIs as the web agent.
-6. Test on physical devices and verify Android accessibility policy requirements before distributing an APK.
+## First-time setup
+1. Deploy the SHAKIBUL AI server and configure `OWNER_TOKEN` and `OPENROUTER_API_KEY` as Vercel server environment variables.
+2. Install the debug APK from the GitHub Actions artifact.
+3. Open the app and paste the same `OWNER_TOKEN` configured in Vercel. The token is encrypted using Android Keystore and is never included in the APK.
+4. Press **নিরাপদে টোকেন সংরক্ষণ ও সংযোগ পরীক্ষা**.
+5. For screen reading, enable SHAKIBUL AI screen assistant in Android Accessibility Settings. Screen reading is on-demand only.
+
+## Security
+- No API provider key is stored in Android.
+- The server still enforces `OWNER_TOKEN`.
+- The owner token is stored encrypted on-device.
+- Accessibility data remains local unless the owner explicitly chooses to send the snapshot to the AI.
+- No high-impact action is automated. Sending, deleting, paying, or changing account/security settings still requires a separate explicit confirmation workflow and is not implemented here.
 
 ## Build
-Open the `android/` directory in Android Studio with JDK 17 and an installed Android SDK 35. The project uses Gradle Kotlin DSL. A Gradle wrapper and release signing configuration have not yet been added.
-
-No API keys, owner tokens, or Supabase service credentials belong in this Android project.
-
-
-## CI build
-A GitHub Actions workflow builds a debug APK for pushes to this branch and stores it as the `shakibul-ai-android-debug` workflow artifact. This is a test build, not a signed release APK.
-
-CI build setup now installs the current Android platform-tools package explicitly.
+The GitHub Actions workflow builds a debug APK using JDK 17 and Android SDK 35. This is a debug build, not a Play Store-signed release.
